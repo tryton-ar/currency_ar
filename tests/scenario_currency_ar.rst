@@ -7,6 +7,7 @@ Imports::
     >>> import datetime as dt
     >>> import os
     >>> from proteus import Model
+    >>> from unittest.mock import Mock, patch
     >>> from trytond.tests.tools import activate_modules
     >>> today = dt.date.today()
     >>> previous_month = today - dt.timedelta(days=30)
@@ -38,8 +39,11 @@ Setup cron::
 
 Run update::
 
-    >>> cron.click('run')
-    >>> cron.last_update >= previous_month
+    >>> mocked_response = Mock()
+    >>> mocked_response.json.return_value = {'currency': 'USD', 'name': 'Dólar BNA', 'origin': 'BNA', 'buy': 1200.0, 'sell': 1250.0, 'updatedAt': '2026-07-08T10:00:00-03:00', 'valueType': 'money'}
+    >>> with patch('requests.get', return_value=mocked_response):
+    ...     cron.click('run')
+    ...     cron.last_update >= previous_month
     True
 
     >>> ars.reload()

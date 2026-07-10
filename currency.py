@@ -12,7 +12,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-URL = 'https://dolarapi.com/v1/dolares/oficial'
+URL = 'https://monedapi.ar/api/v2/usd/bna'
 TIMEOUT = config.getfloat('currency_ar', 'requests_timeout', default=300)
 
 
@@ -38,8 +38,8 @@ class Cron(metaclass=PoolMeta):
 
         data = response.json()
         logger.info('fetch_bna_ar response %s', data)
-        if data and 'venta' in data:
-            rate = data['venta']
+        if data and 'sell' in data:
+            rate = data['sell']
             logger.info('fetch_bna_ar rates %s', rate)
             return {
                 'USD': (Decimal('1.0') / Decimal(rate)),
